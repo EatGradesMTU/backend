@@ -26,6 +26,8 @@ public class EmployeeDAO {
         // Adds the third employee
         employees.getEmployeeList()
                 .add(new Employee(3, "Ritesh", "Ojha", "ritesh@gmail.com"));
+        employees.getEmployeeList()
+                .add(new Employee(4, "TEST", "Test", "test@test.com"));
     }
 
     // Returns all employees
