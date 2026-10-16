@@ -2,6 +2,7 @@ package com.eatgrades.backend.controller;
 
 import java.net.URI;
 
+import org.apache.catalina.connector.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,13 +21,13 @@ import com.eatgrades.backend.model.Employees;
 
 // Maps all endpoints in this controller to /employees
 @RequestMapping("/employees")
-public class EmployeeController {
+public class BackendController {
 
     // Stores the EmployeeDAO dependency
     private final EmployeeDAO employeeDao;
 
     // Constructor injection for EmployeeDAO
-    public EmployeeController(EmployeeDAO employeeDao) {
+    public BackendController(EmployeeDAO employeeDao) {
         this.employeeDao = employeeDao;
     }
 
@@ -52,6 +53,22 @@ public class EmployeeController {
 
         // Returns the employee with HTTP 200 OK
         return ResponseEntity.ok(employee);
+    }
+
+
+    @PostMapping 
+    public ResponseEntity<Void> addSheet(
+        @RequestBody Employee data) {
+        
+        System.out.println("Inputted data");
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentRequest()
+                .path("/{id}")
+                .buildAndExpand(data.getId())
+                .toUri();
+
+        // Returns HTTP 201 Created with the resource location
+        return ResponseEntity.created(location).build();
     }
 
     // Handles POST requests to /employees

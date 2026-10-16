@@ -22,14 +22,6 @@ public class EmployeeDAO {
         // Adds the second employee
         employees.getEmployeeList()
                 .add(new Employee(2, "Vikash", "Kumar", "vikash@gmail.com"));
-
-        // Adds the third employee
-        employees.getEmployeeList()
-                .add(new Employee(3, "Ritesh", "Ojha", "ritesh@gmail.com"));
-        employees.getEmployeeList()
-                .add(new Employee(4, "TEST", "Test", "test@test.com"));
-        employees.getEmployeeList()
-                .add(new Employee(4, "TEST 2", "Test", "test@test.com"));
     }
 
     // Returns all employees
