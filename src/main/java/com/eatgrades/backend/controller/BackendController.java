@@ -55,22 +55,6 @@ public class BackendController {
         return ResponseEntity.ok(employee);
     }
 
-
-    @PostMapping 
-    public ResponseEntity<Void> addSheet(
-        @RequestBody Employee data) {
-        
-        System.out.println("Inputted data");
-        URI location = ServletUriComponentsBuilder
-                .fromCurrentRequest()
-                .path("/{id}")
-                .buildAndExpand(data.getId())
-                .toUri();
-
-        // Returns HTTP 201 Created with the resource location
-        return ResponseEntity.created(location).build();
-    }
-
     // Handles POST requests to /employees
     @PostMapping
     public ResponseEntity<Void> addEmployee(
