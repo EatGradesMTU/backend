@@ -32,38 +32,38 @@ public class TestExcel {
         try {
             FileInputStream file = new FileInputStream(new File(sheetPath));
             Workbook workbook = new XSSFWorkbook(file);
-        } catch(Exception e) {
-            System.err.println("FAILED! Sheet file not found!");
-            return;
-        }
-        Sheet sheet = workbook.getSheetAt(0);
 
-        data = new HashMap<>();
-        int i = 0;
-        for (Row row : sheet) {
-            data.put(i, new ArrayList<String>());
-            for (Cell cell : row) {
-                switch (cell.getCellType()) {
-                    case STRING: 
-                        data.get(new Integer(i)).add(cell.getRichStringCellValue().getString());
-                        break;
-                    case NUMERIC: 
-                        if (DateUtil.isCellDateFormatted(cell)) {
-                            data.get(i).add(cell.getDateCellValue() + "");
-                        } else {
-                            data.get(i).add(cell.getNumericCellValue() + "");
-                        } 
-                        break;
-                    case BOOLEAN: 
-                        data.get(i).add(cell.getBooleanCellValue() + "");
-                        break;
-                    case FORMULA: 
-                        data.get(i).add(cell.getCellFormula() + "");
-                        break;
-                    default: data.get(new Integer(i)).add(" ");
+            Sheet sheet = workbook.getSheetAt(0);
+
+            data = new HashMap<>();
+            int i = 0;
+            for (Row row : sheet) {
+                data.put(i, new ArrayList<String>());
+                for (Cell cell : row) {
+                    switch (cell.getCellType()) {
+                        case STRING: 
+                            data.get(new Integer(i)).add(cell.getRichStringCellValue().getString());
+                            break;
+                        case NUMERIC: 
+                            if (DateUtil.isCellDateFormatted(cell)) {
+                                data.get(i).add(cell.getDateCellValue() + "");
+                            } else {
+                                data.get(i).add(cell.getNumericCellValue() + "");
+                            } 
+                            break;
+                        case BOOLEAN: 
+                            data.get(i).add(cell.getBooleanCellValue() + "");
+                            break;
+                        case FORMULA: 
+                            data.get(i).add(cell.getCellFormula() + "");
+                            break;
+                        default: data.get(new Integer(i)).add(" ");
+                    }
                 }
+                i++;
             }
-            i++;
+        } catch(Exception e) {
+            System.out.println("FAILED! Sheet file not found!");
         }
     }
 
@@ -71,7 +71,31 @@ public class TestExcel {
         return data;
     }
 
-    public String getCell(Integer i, Integer j) {
-        return data.get(i).get(i);
+    public List<String> getRow(Integer i) {
+        return data.get(i);
     }
+
+    public String getCell(Integer i, Integer j) {
+        return getRow(i).get(j);
+    }
+
+    public List<String> getCol(Integer j) {
+        List<String> column = new ArrayList<String>();
+        for(int i = 0; i < data.size(); i++) {
+            column.add(getCell(i, j));
+        }
+        return column;
+    }
+
+    public Map<String, String> getGrades(String subject, int number) {
+        Map<String, String> grades = new HashMap<>();
+        String numStr = String.valueOf(number);
+        for(int i = 0; i < data.size(); i++) {
+            if(!getCell(i, 1).equals(subject)) continue;
+            if(!getCell(i, 3).equals(numStr)) continue;
+            grades.put(getCell(i, 8), getCell(i, 9));
+        }
+        return grades;
+    }
+
 }
