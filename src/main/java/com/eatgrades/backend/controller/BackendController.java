@@ -16,9 +16,78 @@ import com.eatgrades.backend.dao.EmployeeDAO;
 import com.eatgrades.backend.model.Employee;
 import com.eatgrades.backend.model.Employees;
 
+import com.eatgrades.backend.apachepoi.TestExcel;
+import java.util.Map;
+import java.util.List;
+
 // Marks this class as a REST controller
 @RestController
+@RequestMapping("/sheet")
+public class BackendController {
 
+    // Stores the EmployeeDAO dependency
+    private final TestExcel gradesheet;
+
+    // Constructor injection for EmployeeDAO
+    public BackendController(TestExcel gradesheet) {
+        this.gradesheet = gradesheet;
+    }
+
+    // Handles GET requests to /employees
+    @GetMapping
+    public Map<Integer, List<String>> getSheet() {
+
+        // Returns all employees
+        return gradesheet.getAllData();
+    }
+
+    @GetMapping("/row={row}")
+    public ResponseEntity<List<String>> getRow(@PathVariable Integer row) {
+        System.out.println(row);
+        return ResponseEntity.ok(gradesheet.getRow(row));
+    }
+
+    @GetMapping("/col={col}")
+    public ResponseEntity<List<String>> getCol(@PathVariable Integer col) {
+        System.out.println(col);
+        return ResponseEntity.ok(gradesheet.getCol(col));
+    }
+
+    @GetMapping("/{tile}")
+    public ResponseEntity<String> getCell(@PathVariable String tile) {
+        //System.out.println(tile);
+        int[] vals = getIndices(tile);
+        //System.out.println(vals);
+        if(vals.length < 2) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(gradesheet.getCell(vals[0], vals[1]));
+    }
+
+    @GetMapping("/{subject}/{number}")
+    public ResponseEntity<Map<String, String>> getGrades(@PathVariable String subject, @PathVariable Integer number) {
+        System.out.println("subject : " + subject + "-" + String.valueOf(number));
+        return ResponseEntity.ok(gradesheet.getGrades(subject, number));
+    }
+
+    public int[] getIndices(String in) {
+        String[] split = in.split(",", 2);
+        if(split.length < 2) {
+            return new int[0];
+        }
+        int i = -1;
+        int j = -1;
+        try {
+            i = Integer.parseInt(split[0]);
+            j = Integer.parseInt(split[1]);
+        } catch(Exception e) {
+            return new int[0];
+        }
+        return new int[]{i, j};
+    }
+}
+
+/*
 // Maps all endpoints in this controller to /employees
 @RequestMapping("/employees")
 public class BackendController {
@@ -82,3 +151,4 @@ public class BackendController {
         return ResponseEntity.created(location).build();
     }
 }
+*/
