@@ -21,7 +21,7 @@ import java.io.FileInputStream;
 @Repository
 public class TestExcel {
     private String path = System.getProperty("user.dir");
-    private String sheetPath = path.substring(0, path.length() - 7)
+    private String sheetPath = path
         .concat("/test-data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
     
     private FileInputStream file;
@@ -30,6 +30,7 @@ public class TestExcel {
 
     public TestExcel() {
         try {
+            System.out.println("Started pulling in data from the path ".concat(sheetPath));
             FileInputStream file = new FileInputStream(new File(sheetPath));
             Workbook workbook = new XSSFWorkbook(file);
 
@@ -62,6 +63,7 @@ public class TestExcel {
                 }
                 i++;
             }
+            
         } catch(Exception e) {
             System.out.println("FAILED! Sheet file not found!");
         }
