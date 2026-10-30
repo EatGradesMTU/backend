@@ -87,6 +87,18 @@ public class BackendController {
         }
         return new int[]{i, j};
     }
+
+    @PostMapping("/set")
+    // Theoretically could push "/test-data/FOIA2026-72.xlsx"
+    // or push original "/test-data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx"
+    public ResponseEntity<String> setSheet(
+            @RequestBody String path) {
+
+        gradesheet.loadFile(path);
+
+        // Returns HTTP 201 Created with the resource location
+        return ResponseEntity.ok(path);
+    }
 }
 
 /*

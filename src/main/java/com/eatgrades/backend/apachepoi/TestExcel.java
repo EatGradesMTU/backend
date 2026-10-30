@@ -24,14 +24,20 @@ public class TestExcel {
     private String sheetPath = path
         .concat("/test-data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
     
-    private FileInputStream file;
-    private Workbook workbook;
+    //private FileInputStream file;
+    //private Workbook workbook;
     private Map<Integer, List<String>> data;
 
     public TestExcel() {
+        //loadFile("/test-data/FOIA2026-72.xlsx");
+        loadFile("/test-data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
+    }
+
+    public boolean loadFile(String subpath) {
         try {
-            System.out.println("Started pulling in data from the path ".concat(sheetPath));
-            FileInputStream file = new FileInputStream(new File(sheetPath));
+            String filePath = path.substring(0, path.length() - 7).concat(subpath);
+            System.out.println("Started pulling in data from the path " + filePath);
+            FileInputStream file = new FileInputStream(new File(filePath));
             Workbook workbook = new XSSFWorkbook(file);
 
             Sheet sheet = workbook.getSheetAt(0);
@@ -63,10 +69,11 @@ public class TestExcel {
                 }
                 i++;
             }
-            
         } catch(Exception e) {
             System.out.println("FAILED! Sheet file not found!");
-        }
+            return false;
+        }  
+        return true;
     }
 
     public Map<Integer, List<String>> getAllData() {
@@ -99,5 +106,4 @@ public class TestExcel {
         }
         return grades;
     }
-
 }
