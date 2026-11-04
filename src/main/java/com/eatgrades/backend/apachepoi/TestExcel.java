@@ -34,7 +34,8 @@ public class TestExcel {
 
     public boolean loadFile(String subpath) {
         try {
-            String filePath = path.substring(0, path.length() - 7).concat(subpath);
+            //String filePath = path.substring(0, path.length() - 7).concat(subpath);
+            String filePath = subpath;
             System.out.println("Started pulling in data from the path " + filePath);
             FileInputStream file = new FileInputStream(new File(filePath));
             Workbook workbook = new XSSFWorkbook(file);
