@@ -21,8 +21,7 @@ import java.io.FileInputStream;
 @Repository
 public class TestExcel {
     private String path = System.getProperty("user.dir");
-    private String sheetPath = path
-        .concat("/data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
+    private String sheetPath = ("/data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
     
     //private FileInputStream file;
     //private Workbook workbook;
