@@ -29,7 +29,7 @@ public class TestExcel {
 
     public TestExcel() {
         //loadFile("/test-data/FOIA2026-72.xlsx");
-        loadFile("/test-data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
+        loadFile("/data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
     }
 
     public boolean loadFile(String subpath) {
