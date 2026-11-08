@@ -13,10 +13,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import com.eatgrades.backend.dao.EmployeeDAO;
-import com.eatgrades.backend.model.Employee;
-import com.eatgrades.backend.model.Employees;
-
 import com.eatgrades.backend.apachepoi.TestExcel;
 import java.util.Map;
 import java.util.List;
@@ -67,7 +63,7 @@ public class BackendController {
     }
 
     @GetMapping("/{subject}/{number}")
-    public ResponseEntity<Map<String, String>> getGrades(@PathVariable String subject, @PathVariable Integer number) {
+    public ResponseEntity<Map<String, Integer>> getGrades(@PathVariable String subject, @PathVariable Integer number) {
         System.out.println("subject : " + subject + "-" + String.valueOf(number));
         return ResponseEntity.ok(gradesheet.getGrades(subject, number));
     }
