@@ -20,16 +20,149 @@ import java.io.FileInputStream;
 // Marks this class as a Spring-managed repository component
 @Repository
 public class TestExcel {
-    private String path = System.getProperty("user.dir");
-    private String sheetPath = ("/data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
+    //private String path = System.getProperty("user.dir");
+    //path = path.substring(0, path.length() -7);
+    private String path = "/data";
     
     //private FileInputStream file;
     //private Workbook workbook;
     private Map<Integer, List<String>> data;
 
+
+    private Map<String, String> courseTitles;
+        //Map of Course : Title
+    private Map<String, List<String>> courseInstructorLists;
+        //Map of Course : Instructors List
+    private Map<String, List<String>> courseSectionLists;
+        //Map of Course : Sections List
+
+    // This looks miserable... I might just make it a large concatenated String Key : Integer instead for these 3.
+    private Map<String, Map<String, Map<String, Integer>>> gradesBySemester; 
+        //Map of Course : (Map of Semester : (Map of Grade : Count))
+    private Map<String, Map<String, Map<String, Integer>>> gradesByInstructor; 
+        //Map of Course : (Map of Instructor : (Map of Grade : Count))
+    private Map<String, Map<String, Map<String, Integer>>> gradesBySection; 
+        //Map of Course : (Map of {Semester}:{Section} : (Map of Grade : Count))
+
     public TestExcel() {
+        courseTitles = new HashMap<>();
+        courseInstructorLists = new HashMap<>();
+        courseSectionLists = new HashMap<>();
+        gradesBySemester = new HashMap<>();
+        gradesByInstructor = new HashMap<>();
+        gradesBySection = new HashMap<>();
+        //String subpath = path.substring(0, path.length() - 7);
+        sheetParser(path.concat("/test-data/MTU_2025_Fall.xlsx"), 1, "Fall_2025", 1, 3, 4, 5, 6, 8, 9);
+        sheetParser(path.concat("/test-data/MTU_2026_Spring.xlsx"), 1, "Spring_2026", 1, 2, 3, 4, 5, 6, 7);
+        sheetParser(path.concat("/test-data/MTU_2026_Summer.xlsx"), 1, "Summer_2026", 1, 2, 3, 4, 5, -7, -23);
+        data = new HashMap<>(); // Flushing un-needed data, /sheet mapping will be removed later.
         //loadFile("/test-data/FOIA2026-72.xlsx");
-        loadFile("/data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
+        //loadFile("/data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
+    }
+
+    /** Sheet parser that collects the data into respective buckets for easier search.
+     *  @param path The filepath to be used.
+     *  @param dataBegins The index of the row where data begins (note, starts from 0 instead of 1)
+     *  @param termColumn The string integer column for the term (ex: "Fall_2026" or "1"). If not parsable as int, then used directly as the term title.
+     *  @param subjectColumn The column for the subject code (ex: CS). If negative, is skipped in forming final course codes.
+     *  @param courseColumn The column for the course number (ex: 3141). If negative, is skipped in forming final course codes.
+     *  @param titleColumn The column for the course title (ex: Team Software Project). If negative, copy from "{subjectCode}-{courseNum}"
+     *  @param sectionColumn The column for the section code (ex: R01). If negative, all courses have section code "0"
+     *  @param instructorColumn The column for the instructor name (ex: Al-Ratrout, Serein). If negative, all courses have null-string instructor "".
+     *  @param gradeNameColumn The column for the grade names (ex: AB). If negative, then -(X + 1) is the inclusive start of row-long grade mapping
+     *      where gradeNames are obtained from row (dataBegins - 1, or default to the int index if out of bounds). For example, X = -1 means inclusive
+     *      from column A. X = -7 means inclusive from column G.
+     *  @param gradeCountColumn The column for the grade count (ex: 1). If negative, then -(Y + 1) is the inclusive end of row-long grade mapping.
+     *      This is paired with a negative gradeNameColumns. If one is negative and the other isn't, the method fails. Considering the test data 
+     *      MTU_2026_Summer.xlsx, X = -7 (G) and Y = -23 (W). METHOD FAIL NOT IMPLEMENTED FOR SPRINT 2...
+     *  @return Success condition.
+     */
+    public boolean sheetParser(String path, int dataBegins, String termColumn, int subjectColumn, int courseColumn, int titleColumn, int sectionColumn, int instructorColumn, int gradeNameColumn, int gradeCountColumn) {
+        if(!loadFile(path)) return false;
+        for(int i = dataBegins; i < data.size(); i++) {
+            List<String> row = data.get(i);
+
+            int courseNumber = 9999;
+            try {
+                courseNumber = Double.valueOf(row.get(courseColumn)).intValue();
+            } catch(Exception e) {
+                System.out.println("Bad Parse -> \"" + row.get(courseColumn) + "\"");
+            }
+
+            String courseName = row.get(subjectColumn) + "-" + courseNumber;
+            courseTitles.put(courseName, row.get(titleColumn));
+
+            String instructorName = row.get(instructorColumn).trim();
+            if(!courseInstructorLists.containsKey(courseName)) courseInstructorLists.put(courseName, new ArrayList<>());
+            List<String> instructorList = courseInstructorLists.get(courseName);
+            if(!instructorList.contains(instructorName)) instructorList.add(instructorName);
+
+            String sectionName = termColumn + ":" + row.get(sectionColumn);
+            if(!courseSectionLists.containsKey(courseName)) courseSectionLists.put(courseName, new ArrayList<>());
+            List<String> sectionList = courseSectionLists.get(courseName);
+            if(!sectionList.contains(sectionName)) sectionList.add(sectionName);
+
+            String gradeName = "";
+            int gradeCount = 0;
+
+            if(gradeNameColumn < 0) {
+                for(int j = -(gradeNameColumn + 1); j < -gradeCountColumn; j++) {
+                    gradeName = data.get(dataBegins - 1).get(j);
+                    try {
+                    gradeCount = Double.valueOf(row.get(j)).intValue();
+                    } catch(Exception e) {
+                        System.out.println("Bad Parse -> \"" + row.get(j) + "\"");
+                    }
+                    //System.out.println(j + " / " + gradeName + "\t: " + row.get(j) + " -> " + gradeCount);
+                    if(gradeCount == 0) continue;
+                    addGradesBySemester(courseName, termColumn, gradeName, gradeCount);
+                    addGradesByInstructor(courseName, instructorName, gradeName, gradeCount);
+                }
+                continue;
+            }
+
+            gradeName = row.get(gradeNameColumn);
+            gradeCount = 0;
+            try {
+                gradeCount = Double.valueOf(row.get(gradeCountColumn)).intValue();
+            } catch(Exception e) {
+                System.out.println("Bad Parse -> \"" + row.get(gradeCountColumn) + "\"");
+            }
+            
+            addGradesBySemester(courseName, termColumn, gradeName, gradeCount);
+            addGradesByInstructor(courseName, instructorName, gradeName, gradeCount);
+        }
+        return true;
+    }
+
+    public void addGradesBySemester(String courseName, String termColumn, String gradeName, int gradeCount) {
+        if(!gradesBySemester.containsKey(courseName)) gradesBySemester.put(courseName, new HashMap<>());
+        Map<String, Map<String, Integer>> termMap = gradesBySemester.get(courseName);
+
+        if(!termMap.containsKey("Sum")) termMap.put("Sum", new HashMap<>());
+        Map<String, Integer> sumMap = termMap.get("Sum");
+        if(!termMap.containsKey(termColumn)) termMap.put(termColumn, new HashMap<>());
+        Map<String, Integer> gradeMap = termMap.get(termColumn);
+
+        gradeMap.put(gradeName, Integer.sum(gradeMap.getOrDefault(gradeName, 0), gradeCount));
+        sumMap.put(gradeName, Integer.sum(sumMap.getOrDefault(gradeName, 0), gradeCount));
+    }
+
+    public void addGradesByInstructor(String courseName, String instructorColumn, String gradeName, int gradeCount) {
+        if(!gradesByInstructor.containsKey(courseName)) gradesByInstructor.put(courseName, new HashMap<>());
+        Map<String, Map<String, Integer>> instrMap = gradesByInstructor.get(courseName);
+
+        if(!instrMap.containsKey("Sum")) instrMap.put("Sum", new HashMap<>());
+        Map<String, Integer> sumMap = instrMap.get("Sum");
+        if(!instrMap.containsKey(instructorColumn)) instrMap.put(instructorColumn, new HashMap<>());
+        Map<String, Integer> gradeMap = instrMap.get(instructorColumn);
+
+        gradeMap.put(gradeName, Integer.sum(gradeMap.getOrDefault(gradeName, 0), gradeCount));
+        sumMap.put(gradeName, Integer.sum(sumMap.getOrDefault(gradeName, 0), gradeCount));
+    }
+
+    public void addGradesBySection() {
+
     }
 
     public boolean loadFile(String subpath) {
@@ -76,6 +209,14 @@ public class TestExcel {
         return true;
     }
 
+    public Map<String, Map<String, Map<String, Integer>>> getGradesBySemester() {
+        return gradesBySemester;
+    }
+
+    public Map<String, Map<String, Map<String, Integer>>> getGradesByInstructor() {
+        return gradesByInstructor;
+    }
+
     public Map<Integer, List<String>> getAllData() {
         return data;
     }
@@ -96,7 +237,7 @@ public class TestExcel {
         return column;
     }
 
-    public Map<String, String> getGrades(String subject, int number) {
+    public Map<String, Integer> getGrades(String subject, int number) {
         Map<String, String> grades = new HashMap<>();
         String numStr = String.valueOf(number);
         for(int i = 0; i < data.size(); i++) {
@@ -104,6 +245,54 @@ public class TestExcel {
             if(!getCell(i, 3).equals(numStr)) continue;
             grades.put(getCell(i, 8), getCell(i, 9));
         }
-        return grades;
+        System.out.println("Old Grades were -> " + grades);
+        Map<String, Integer> gradeSet = gradesBySemester.get(subject + "-" + number).get("Fall 2025");
+        System.out.println("New Grades are -> " + gradeSet);
+        return gradeSet;
+    }
+
+    public Map<String, Integer> getSemesterGrades(String course, String semester) {
+        try {
+            return gradesBySemester.get(course).get(semester);
+        } catch(Exception e) {
+            System.out.println("Bad Attempt for getSemesterGrades (" + course + " , " + semester + ")");
+            return null;
+        }
+    }
+
+    public Map<String, Integer> getInstrutorGrades(String course, String instructor) {
+        try {
+            return gradesByInstructor.get(course).get(instructor);
+        } catch(Exception e) {
+            System.out.println("Bad Attempt for getInstrutorGrades with (" + course + " , " + instructor + ")");
+            return null;
+        }
+    }
+
+    public String getCourseName(String course) {
+        try {
+            return courseTitles.get(course);
+        } catch(Exception e) {
+            System.out.println("Bad Attempt for getCourseName with " + course + ".");
+            return "";
+        }
+    }
+
+    public List<String> getInstrutorList(String course) {
+        try {
+            return courseInstructorLists.get(course);
+        } catch(Exception e) {
+            System.out.println("Bad Attempt for getInstrutorList with " + course + ".");
+            return null;
+        }
+    }
+
+    public List<String> getSectionList(String course) {
+        try {
+            return courseSectionLists.get(course);
+        } catch(Exception e) {
+            System.out.println("Bad Attempt for getSectionList with " + course + ".");
+            return null;
+        }
     }
 }
