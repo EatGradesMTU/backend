@@ -20,9 +20,8 @@ import java.io.FileInputStream;
 // Marks this class as a Spring-managed repository component
 @Repository
 public class TestExcel {
-    //private String path = System.getProperty("user.dir");
-    //path = path.substring(0, path.length() -7);
-    private String path = "/data";
+    private String path = System.getProperty("user.dir");
+    private String sheetPath = ("/data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
     
     //private FileInputStream file;
     //private Workbook workbook;
@@ -51,10 +50,10 @@ public class TestExcel {
         gradesBySemester = new HashMap<>();
         gradesByInstructor = new HashMap<>();
         gradesBySection = new HashMap<>();
-        //String subpath = path.substring(0, path.length() - 7);
-        sheetParser(path.concat("/test-data/MTU_2025_Fall.xlsx"), 1, "Fall_2025", 1, 3, 4, 5, 6, 8, 9);
-        sheetParser(path.concat("/test-data/MTU_2026_Spring.xlsx"), 1, "Spring_2026", 1, 2, 3, 4, 5, 6, 7);
-        sheetParser(path.concat("/test-data/MTU_2026_Summer.xlsx"), 1, "Summer_2026", 1, 2, 3, 4, 5, -7, -23);
+        String subpath = path.substring(0, path.length() - 7);
+        sheetParser(subpath.concat("/test-data/MTU_2025_Fall.xlsx"), 1, "Fall_2025", 1, 3, 4, 5, 6, 8, 9);
+        sheetParser(subpath.concat("/test-data/MTU_2026_Spring.xlsx"), 1, "Spring_2026", 1, 2, 3, 4, 5, 6, 7);
+        sheetParser(subpath.concat("/test-data/MTU_2026_Summer.xlsx"), 1, "Summer_2026", 1, 2, 3, 4, 5, -7, -23);
         data = new HashMap<>(); // Flushing un-needed data, /sheet mapping will be removed later.
         //loadFile("/test-data/FOIA2026-72.xlsx");
         //loadFile("/data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
