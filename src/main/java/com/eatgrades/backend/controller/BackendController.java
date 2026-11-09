@@ -23,20 +23,25 @@ import java.util.List;
 @CrossOrigin(origins = "http://127.0.0.1:5500") //Figure out how to do this where anyone can retrieve data
 public class BackendController {
 
-    // Stores the EmployeeDAO dependency
     private final TestExcel gradesheet;
 
-    // Constructor injection for EmployeeDAO
     public BackendController(TestExcel gradesheet) {
         this.gradesheet = gradesheet;
     }
 
-    // Handles GET requests to /employees
     @GetMapping
     public Map<Integer, List<String>> getSheet() {
-
-        // Returns all employees
         return gradesheet.getAllData();
+    }
+
+    @GetMapping("/bySemester")
+    public ResponseEntity<Map<String, Map<String, Map<String, Integer>>>> gradesBySemester() {
+        return ResponseEntity.ok(gradesheet.getGradesBySemester());
+    }
+
+    @GetMapping("/byInstructor")
+    public ResponseEntity<Map<String, Map<String, Map<String, Integer>>>> gradesByInstructor() {
+        return ResponseEntity.ok(gradesheet.getGradesByInstructor());
     }
 
     @GetMapping("/row={row}")
@@ -66,6 +71,31 @@ public class BackendController {
     public ResponseEntity<Map<String, Integer>> getGrades(@PathVariable String subject, @PathVariable Integer number) {
         System.out.println("subject : " + subject + "-" + String.valueOf(number));
         return ResponseEntity.ok(gradesheet.getGrades(subject, number));
+    }
+
+    @GetMapping("/{courseName}/s={semester}")
+    public ResponseEntity<Map<String, Integer>> getGrades(@PathVariable String courseName, @PathVariable String semester) {
+        return ResponseEntity.ok(gradesheet.getSemesterGrades(courseName, semester));
+    }
+
+    @GetMapping("/{courseName}/i={instructor}")
+    public ResponseEntity<Map<String, Integer>> getInstrutorGrades(@PathVariable String courseName, @PathVariable String instructor) {
+        return ResponseEntity.ok(gradesheet.getInstrutorGrades(courseName, instructor.replace("%20"," ")));
+    }
+
+    @GetMapping("/{course}/getName")
+    public ResponseEntity<String> getCourseName(@PathVariable String course) {
+        return ResponseEntity.ok(gradesheet.getCourseName(course));
+    }
+
+    @GetMapping("/{course}/getInstructors")
+    public ResponseEntity<List<String>> getInstrutorList(@PathVariable String course) {
+        return ResponseEntity.ok(gradesheet.getInstrutorList(course));
+    }
+
+    @GetMapping("/{course}/getSections")
+    public ResponseEntity<List<String>> getSectionList(@PathVariable String course) {
+        return ResponseEntity.ok(gradesheet.getSectionList(course));
     }
 
     public int[] getIndices(String in) {
