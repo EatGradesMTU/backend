@@ -2,13 +2,13 @@
     "args": {
         "dataBegins": 1,
         "termColumn": "Fall_2023",
-        "subjectColumn": 1,
-        "courseColumn": 3,
-        "titleColumn": 4,
+        "subjectColumn": 3,
+        "courseColumn": 4,
+        "titleColumn": 5,
         "sectionColumn": 6,
-        "instructorColumn": 5,
+        "instructorColumn": 7,
         "gradeNameColumn": 2,
-        "gradeCountColumn": 7
+        "gradeCountColumn": 8
     },
     "translations": {
     }

@@ -11,7 +11,7 @@
         "gradeCountColumn": 7
     },
     "translations": {
-        "subjectColumn": {
+        "termColumn": {
             "Fall 2019": "Fall_2019",
             "Fall 2020": "Fall_2020",
             "Fall 2021": "Fall_2021",

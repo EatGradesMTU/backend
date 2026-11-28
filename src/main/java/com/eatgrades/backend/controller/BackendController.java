@@ -39,9 +39,29 @@ public class BackendController {
         return ResponseEntity.ok(gradesheet.getGradesBySemester());
     }
 
+    @GetMapping("/bySemester/{courseName}")
+    public ResponseEntity<Map<String, Map<String, Integer>>> gradesBySemester(@PathVariable String courseName) {
+        return ResponseEntity.ok(gradesheet.getGradesBySemester(courseName));
+    }
+
     @GetMapping("/byInstructor")
     public ResponseEntity<Map<String, Map<String, Map<String, Integer>>>> gradesByInstructor() {
         return ResponseEntity.ok(gradesheet.getGradesByInstructor());
+    }
+
+    @GetMapping("/byInstructor/{courseName}")
+    public ResponseEntity<Map<String, Map<String, Integer>>> gradesByInstructor(@PathVariable String courseName) {
+        return ResponseEntity.ok(gradesheet.getGradesByInstructor(courseName));
+    }
+
+    @GetMapping("/bySection")
+    public ResponseEntity<Map<String, Map<String, Map<String, Integer>>>> gradesBySection() {
+        return ResponseEntity.ok(gradesheet.getGradesBySection());
+    }
+
+    @GetMapping("/bySection/{courseName}")
+    public ResponseEntity<Map<String, Map<String, Integer>>> gradesBySection(@PathVariable String courseName) {
+        return ResponseEntity.ok(gradesheet.getGradesBySection(courseName));
     }
 
     @GetMapping("/row={row}")
@@ -81,6 +101,11 @@ public class BackendController {
     @GetMapping("/{courseName}/i={instructor}")
     public ResponseEntity<Map<String, Integer>> getInstrutorGrades(@PathVariable String courseName, @PathVariable String instructor) {
         return ResponseEntity.ok(gradesheet.getInstrutorGrades(courseName, instructor.replace("%20"," ")));
+    }
+
+    @GetMapping("/{courseName}/s={semester}/sect={section}")
+    public ResponseEntity<Map<String, Integer>> getInstrutorGrades(@PathVariable String courseName, @PathVariable String semester, @PathVariable String section) {
+        return ResponseEntity.ok(gradesheet.getSectionGrades(courseName, semester, section));
     }
 
     @GetMapping("/{course}/getName")
