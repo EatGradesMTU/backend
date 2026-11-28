@@ -1,0 +1,15 @@
+{
+    "args": {
+        "dataBegins": 1,
+        "termColumn": "Summer_2026",
+        "subjectColumn": 1,
+        "courseColumn": 2,
+        "titleColumn": 3,
+        "sectionColumn": 4,
+        "instructorColumn": 5,
+        "gradeNameColumn": -7,
+        "gradeCountColumn": -23
+    },
+    "translations": {
+    }
+}

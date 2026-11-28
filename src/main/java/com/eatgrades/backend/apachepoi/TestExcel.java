@@ -9,10 +9,14 @@ import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.DateUtil;
 
+import org.json.JSONObject;
+
 import java.util.Map;
 import java.util.HashMap;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Scanner;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -22,10 +26,10 @@ import java.io.FileInputStream;
 public class TestExcel {
     //TODO make it so we switch to this when we build for individual not server
     //private String path = System.getProperty("user.dir");
-    //path.substring(0, path.length() - 7)
+    // ^ Used in localhost testing | v Used in server implementation
     private String path = "/data";
 
-
+    private JSONObject configFile;
 
     private Map<Integer, List<String>> data;
 
@@ -52,12 +56,64 @@ public class TestExcel {
         gradesBySemester = new HashMap<>();
         gradesByInstructor = new HashMap<>();
         gradesBySection = new HashMap<>();
+        System.out.println(System.getProperty("user.dir"));
+        //path = path.substring(0, path.length() - 7); // Used in localhost testing ONLY
+        String[] datasheets = getValidSheetList(path.concat("/test-data"));
+        for(String s : datasheets) {
+            datasheetParse(path.concat("/test-data"), s);
+        }
+        /*
+        sheetParser(path.concat("/test-data/MTU_2019_Fall_to_2023_Spring.xlsx"), 1, "0", 1, 2, 3, 4, 5, 6, 7);
+        sheetParser(path.concat("/test-data/MTU_2023_Summer_to_2023_Fall.xlsx"), 1, "Fall_2023", 3, 4, 5, 6, 7, 2, 8);
+        sheetParser(path.concat("/test-data/MTU_2024_Spring.xlsx"), 1, "Spring_2024", 1, 2, 3, 4, 5, 6, 7);
+        sheetParser(path.concat("/test-data/MTU_2024_Summer.xlsx"), 1, "Summer_2024", 1, 3, 4, 5, 6, 7, 8);
+        sheetParser(path.concat("/test-data/MTU_2024_Fall.xlsx"), 1, "Fall_2024", 1, 3, 4, 5, 6, 7, 8);
+        sheetParser(path.concat("/test-data/MTU_2025_Spring.xlsx"), 1, "Spring_2025", 1, 3, 4, 5, 6, 7, 8);
+        sheetParser(path.concat("/test-data/MTU_2025_Summer.xlsx"), 6, "Summer_2025", 1, 3, 4, 5, 6, 8, 9);
         sheetParser(path.concat("/test-data/MTU_2025_Fall.xlsx"), 1, "Fall_2025", 1, 3, 4, 5, 6, 8, 9);
         sheetParser(path.concat("/test-data/MTU_2026_Spring.xlsx"), 1, "Spring_2026", 1, 2, 3, 4, 5, 6, 7);
         sheetParser(path.concat("/test-data/MTU_2026_Summer.xlsx"), 1, "Summer_2026", 1, 2, 3, 4, 5, -7, -23);
+        */
+        configFile = null;
         data = new HashMap<>(); // Flushing un-needed data, /sheet mapping will be removed later.
         //loadFile("/test-data/FOIA2026-72.xlsx");
         //loadFile("/data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
+    }
+
+    public void datasheetParse(String root, String name) {
+        String sheetPath = root + "/" + name;
+        String configPath = root + "/config-" + name + ".json";
+        if(!loadJSON(configPath)) {
+            System.out.println("FAILED PARSE -> " + configPath);
+            return;
+        }
+        try{
+            JSONObject args = configFile.getJSONObject("args");
+            sheetParser(
+                sheetPath,
+                args.getInt("dataBegins"), 
+                args.getString("termColumn"), 
+                args.getInt("subjectColumn"), 
+                args.getInt("courseColumn"), 
+                args.getInt("titleColumn"), 
+                args.getInt("sectionColumn"), 
+                args.getInt("instructorColumn"), 
+                args.getInt("gradeNameColumn"), 
+                args.getInt("gradeCountColumn")
+            );
+        } catch(Exception e) {
+            System.out.println("Invalid args configuration -> " + configPath);
+            return;
+        }
+    }
+
+    public boolean loadJSON(String path) {
+        try{
+            configFile = new JSONObject(new Scanner(new File(path)).useDelimiter("\\Z").next());
+            return true;
+        }catch(Exception e) {
+            return false;
+        }
     }
 
     /** Sheet parser that collects the data into respective buckets for easier search.
@@ -82,6 +138,15 @@ public class TestExcel {
         for(int i = dataBegins; i < data.size(); i++) {
             List<String> row = data.get(i);
 
+            String rowTerm = termColumn;
+
+            try {
+                rowTerm = row.get(Integer.valueOf(termColumn));
+            } catch(Exception e) {
+            }
+
+            rowTerm = translateStr("termColumn", rowTerm);
+
             int courseNumber = 9999;
             try {
                 courseNumber = Double.valueOf(row.get(courseColumn)).intValue();
@@ -89,7 +154,7 @@ public class TestExcel {
                 System.out.println("Bad Parse -> \"" + row.get(courseColumn) + "\"");
             }
 
-            String courseName = row.get(subjectColumn) + "-" + courseNumber;
+            String courseName = translateStr("subjectColumn", row.get(subjectColumn)) + "-" + courseNumber;
             courseTitles.put(courseName, row.get(titleColumn));
 
             String instructorName = row.get(instructorColumn).trim();
@@ -97,7 +162,7 @@ public class TestExcel {
             List<String> instructorList = courseInstructorLists.get(courseName);
             if(!instructorList.contains(instructorName)) instructorList.add(instructorName);
 
-            String sectionName = termColumn + ":" + row.get(sectionColumn);
+            String sectionName = rowTerm + ":" + row.get(sectionColumn);
             if(!courseSectionLists.containsKey(courseName)) courseSectionLists.put(courseName, new ArrayList<>());
             List<String> sectionList = courseSectionLists.get(courseName);
             if(!sectionList.contains(sectionName)) sectionList.add(sectionName);
@@ -115,7 +180,7 @@ public class TestExcel {
                     }
                     //System.out.println(j + " / " + gradeName + "\t: " + row.get(j) + " -> " + gradeCount);
                     if(gradeCount == 0) continue;
-                    addGradesBySemester(courseName, termColumn, gradeName, gradeCount);
+                    addGradesBySemester(courseName, rowTerm, gradeName, gradeCount);
                     addGradesByInstructor(courseName, instructorName, gradeName, gradeCount);
                 }
                 continue;
@@ -129,10 +194,33 @@ public class TestExcel {
                 System.out.println("Bad Parse -> \"" + row.get(gradeCountColumn) + "\"");
             }
             
-            addGradesBySemester(courseName, termColumn, gradeName, gradeCount);
+            addGradesBySemester(courseName, rowTerm, gradeName, gradeCount);
             addGradesByInstructor(courseName, instructorName, gradeName, gradeCount);
+            addGradesBySection(courseName, sectionName, gradeName, gradeCount);
         }
         return true;
+    }
+
+    public String translateStr(String sourceColumn, String input) {
+        try{
+            //String thing = configFile.getJSONObject("translations").getJSONObject(sourceColumn).getString(input); 
+            //System.out.println(input + " -> " + thing);
+            return configFile.getJSONObject("translations").getJSONObject(sourceColumn).getString(input);
+        }catch (Exception e) {
+            return input;
+        }
+    }
+
+    public int translateInt(String sourceColumn, String input) {
+        try{
+            return configFile.getJSONObject("translations").getJSONObject(sourceColumn).getInt(input);
+        }catch (Exception e) {
+            try{
+                return Integer.valueOf(input);
+            }catch (Exception e2) {
+                return -1;
+            }
+        }
     }
 
     public void addGradesBySemester(String courseName, String termColumn, String gradeName, int gradeCount) {
@@ -161,8 +249,17 @@ public class TestExcel {
         sumMap.put(gradeName, Integer.sum(sumMap.getOrDefault(gradeName, 0), gradeCount));
     }
 
-    public void addGradesBySection() {
+    public void addGradesBySection(String courseName, String sectionName, String gradeName, int gradeCount) {
+        if(!gradesBySection.containsKey(courseName)) gradesBySection.put(courseName, new HashMap<>());
+        Map<String, Map<String, Integer>> sectMap = gradesBySection.get(courseName);
 
+        if(!sectMap.containsKey("Sum")) sectMap.put("Sum", new HashMap<>());
+        Map<String, Integer> sumMap = sectMap.get("Sum");
+        if(!sectMap.containsKey(sectionName)) sectMap.put(sectionName, new HashMap<>());
+        Map<String, Integer> gradeMap = sectMap.get(sectionName);
+
+        gradeMap.put(gradeName, Integer.sum(gradeMap.getOrDefault(gradeName, 0), gradeCount));
+        sumMap.put(gradeName, Integer.sum(sumMap.getOrDefault(gradeName, 0), gradeCount));
     }
 
     public boolean loadFile(String subpath) {
@@ -213,8 +310,24 @@ public class TestExcel {
         return gradesBySemester;
     }
 
+    public Map<String, Map<String, Integer>> getGradesBySemester(String course) {
+        return gradesBySemester.get(course);
+    }
+
     public Map<String, Map<String, Map<String, Integer>>> getGradesByInstructor() {
         return gradesByInstructor;
+    }
+
+    public Map<String, Map<String, Integer>> getGradesByInstructor(String course) {
+        return gradesByInstructor.get(course);
+    }
+
+    public Map<String, Map<String, Map<String, Integer>>> getGradesBySection() {
+        return gradesBySection;
+    }
+
+    public Map<String, Map<String, Integer>> getGradesBySection(String course) {
+        return gradesBySection.get(course);
     }
 
     public Map<Integer, List<String>> getAllData() {
@@ -269,6 +382,15 @@ public class TestExcel {
         }
     }
 
+    public Map<String, Integer> getSectionGrades(String course, String semester, String section) {
+        try {
+            return gradesByInstructor.get(course).get(semester + ":" + section);
+        } catch(Exception e) {
+            System.out.println("Bad Attempt for getSectionGrades with (" + course + " , " + semester + ":" + section + ")");
+            return null;
+        }
+    }
+
     public String getCourseName(String course) {
         try {
             return courseTitles.get(course);
@@ -294,5 +416,42 @@ public class TestExcel {
             System.out.println("Bad Attempt for getSectionList with " + course + ".");
             return null;
         }
+    }
+
+    public String[] getValidSheetList(String path) {
+        File folder;
+        try {
+            folder = new File(path);
+            if(!folder.isDirectory()) {
+                System.out.println("FAILED! Path not folder!");
+                return new String[0];
+            }
+        } catch(Exception e) {
+            System.out.println("FAILED! Folder not found!");
+            return new String[0];
+        }
+        System.out.println("Directory Name -> " + folder.getName());  
+        File[] fileArr = folder.listFiles();
+        if(fileArr == null) return new String[0];
+        String[] fileNames = new String[fileArr.length];
+        for(int i = 0; i < fileArr.length; i++) {
+            if(fileArr[i].isDirectory()) continue;
+            fileNames[i] = fileArr[i].getName();
+        }
+        Arrays.sort(fileNames);
+        ArrayList<String> retNames = new ArrayList<>();
+
+        for(String s : fileNames) {
+            if(s == null) continue;
+            System.out.println("File Name -> " + s);
+            if(s.startsWith("config-") && s.endsWith(".json")) {
+                String sourceName = s.substring(7, s.length() - 5);
+                if(Arrays.binarySearch(fileNames, sourceName) < 0) continue;
+                retNames.add(sourceName);
+                System.out.println("  is Valid Source to -> " + sourceName);
+            }
+        }
+        System.out.println(retNames);
+        return retNames.toArray((new String[0]));
     }
 }
