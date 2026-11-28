@@ -21,9 +21,8 @@ import java.io.FileInputStream;
 @Repository
 public class TestExcel {
     //TODO make it so we switch to this when we build for individual not server
-    //private String path = System.getProperty("user.dir");
-    //path.substring(0, path.length() - 7)
-    private String path = "/data";
+    private String path = System.getProperty("user.dir");
+    //private String path = "/data";
 
 
 
@@ -52,16 +51,19 @@ public class TestExcel {
         gradesBySemester = new HashMap<>();
         gradesByInstructor = new HashMap<>();
         gradesBySection = new HashMap<>();
-<<<<<<< HEAD
-        String subpath = path.substring(0, path.length() - 7);
-        sheetParser(subpath.concat("/test-data/MTU_2025_Fall.xlsx"), 1, "Fall_2025", 1, 3, 4, 5, 6, 8, 9);
-        sheetParser(subpath.concat("/test-data/MTU_2026_Spring.xlsx"), 1, "Spring_2026", 1, 2, 3, 4, 5, 6, 7);
-        sheetParser(subpath.concat("/test-data/MTU_2026_Summer.xlsx"), 1, "Summer_2026", 1, 2, 3, 4, 5, -7, -23);
-=======
+        System.out.println(System.getProperty("user.dir"));
+        path = path.substring(0, path.length() - 7);
+        getValidSheetList(path.concat("/test-data"));
+        sheetParser(path.concat("/test-data/MTU_2019_Fall_to_2023_Spring.xlsx"), 1, "0", 1, 2, 3, 4, 5, 6, 7);
+        sheetParser(path.concat("/test-data/MTU_2023_Summer_to_2023_Fall.xlsx"), 1, "Fall_2023", 1, 3, 4, 6, 5, 2, 7);
+        sheetParser(path.concat("/test-data/MTU_2024_Spring.xlsx"), 1, "Spring_2024", 1, 2, 3, 4, 5, 6, 7);
+        sheetParser(path.concat("/test-data/MTU_2024_Summer.xlsx"), 1, "Summer_2024", 1, 3, 4, 5, 6, 7, 8);
+        sheetParser(path.concat("/test-data/MTU_2024_Fall.xlsx"), 1, "Fall_2024", 1, 3, 4, 5, 6, 7, 8);
+        sheetParser(path.concat("/test-data/MTU_2025_Spring.xlsx"), 1, "Spring_2025", 1, 3, 4, 5, 6, 7, 8);
+        sheetParser(path.concat("/test-data/MTU_2025_Summer.xlsx"), 6, "Summer_2025", 1, 3, 4, 5, 6, 8, 9);
         sheetParser(path.concat("/test-data/MTU_2025_Fall.xlsx"), 1, "Fall_2025", 1, 3, 4, 5, 6, 8, 9);
         sheetParser(path.concat("/test-data/MTU_2026_Spring.xlsx"), 1, "Spring_2026", 1, 2, 3, 4, 5, 6, 7);
         sheetParser(path.concat("/test-data/MTU_2026_Summer.xlsx"), 1, "Summer_2026", 1, 2, 3, 4, 5, -7, -23);
->>>>>>> main
         data = new HashMap<>(); // Flushing un-needed data, /sheet mapping will be removed later.
         //loadFile("/test-data/FOIA2026-72.xlsx");
         //loadFile("/data/29508047 FOIA Fall 2025 Grade_Distribution_summary_by_term_course_and_final_grade .xlsx");
@@ -301,5 +303,29 @@ public class TestExcel {
             System.out.println("Bad Attempt for getSectionList with " + course + ".");
             return null;
         }
+    }
+
+    public String[] getValidSheetList(String path) {
+        File folder;
+        try {
+            folder = new File(path);
+            if(!folder.isDirectory()) {
+                System.out.println("FAILED! Path not folder!");
+                return new String[0];
+            }
+        } catch(Exception e) {
+            System.out.println("FAILED! Folder not found!");
+            return new String[0];
+        }
+        System.out.println("Directory Name -> " + folder.getName());  
+        File[] fileArr = folder.listFiles();
+        ArrayList<String> names = new ArrayList<>();
+        if(fileArr == null) return new String[0];
+        for(File f : fileArr) {
+            if(f.isDirectory()) continue;
+            System.out.println("File Name -> " + f.getName());
+            names.add(f.getName());
+        }
+        return names.toArray((new String[0]));
     }
 }
