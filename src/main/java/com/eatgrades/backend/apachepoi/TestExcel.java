@@ -311,7 +311,7 @@ public class TestExcel {
     }
 
     public Map<String, Map<String, Integer>> getGradesBySemester(String course) {
-        return gradesBySemester.get(course);
+        return gradesBySemester.get(course.toUpperCase());
     }
 
     public Map<String, Map<String, Map<String, Integer>>> getGradesByInstructor() {
@@ -319,7 +319,7 @@ public class TestExcel {
     }
 
     public Map<String, Map<String, Integer>> getGradesByInstructor(String course) {
-        return gradesByInstructor.get(course);
+        return gradesByInstructor.get(course.toUpperCase());
     }
 
     public Map<String, Map<String, Map<String, Integer>>> getGradesBySection() {
@@ -327,7 +327,7 @@ public class TestExcel {
     }
 
     public Map<String, Map<String, Integer>> getGradesBySection(String course) {
-        return gradesBySection.get(course);
+        return gradesBySection.get(course.toUpperCase());
     }
 
     public Map<Integer, List<String>> getAllData() {
@@ -359,14 +359,14 @@ public class TestExcel {
             grades.put(getCell(i, 8), getCell(i, 9));
         }
         System.out.println("Old Grades were -> " + grades);
-        Map<String, Integer> gradeSet = gradesBySemester.get(subject + "-" + number).get("Fall 2025");
+        Map<String, Integer> gradeSet = gradesBySemester.get(subject.toUpperCase() + "-" + number).get("Fall 2025");
         System.out.println("New Grades are -> " + gradeSet);
         return gradeSet;
     }
 
     public Map<String, Integer> getSemesterGrades(String course, String semester) {
         try {
-            return gradesBySemester.get(course).get(semester);
+            return gradesBySemester.get(course.toUpperCase()).get(semester);
         } catch(Exception e) {
             System.out.println("Bad Attempt for getSemesterGrades (" + course + " , " + semester + ")");
             return null;
@@ -375,7 +375,7 @@ public class TestExcel {
 
     public Map<String, Integer> getInstrutorGrades(String course, String instructor) {
         try {
-            return gradesByInstructor.get(course).get(instructor);
+            return gradesByInstructor.get(course.toUpperCase()).get(instructor);
         } catch(Exception e) {
             System.out.println("Bad Attempt for getInstrutorGrades with (" + course + " , " + instructor + ")");
             return null;
@@ -384,7 +384,7 @@ public class TestExcel {
 
     public Map<String, Integer> getSectionGrades(String course, String semester, String section) {
         try {
-            return gradesByInstructor.get(course).get(semester + ":" + section);
+            return gradesByInstructor.get(course.toUpperCase()).get(semester + ":" + section);
         } catch(Exception e) {
             System.out.println("Bad Attempt for getSectionGrades with (" + course + " , " + semester + ":" + section + ")");
             return null;
@@ -393,7 +393,7 @@ public class TestExcel {
 
     public String getCourseName(String course) {
         try {
-            return courseTitles.get(course);
+            return courseTitles.get(course.toUpperCase());
         } catch(Exception e) {
             System.out.println("Bad Attempt for getCourseName with " + course + ".");
             return "";
@@ -402,7 +402,7 @@ public class TestExcel {
 
     public List<String> getInstrutorList(String course) {
         try {
-            return courseInstructorLists.get(course);
+            return courseInstructorLists.get(course.toUpperCase());
         } catch(Exception e) {
             System.out.println("Bad Attempt for getInstrutorList with " + course + ".");
             return null;
@@ -411,7 +411,7 @@ public class TestExcel {
 
     public List<String> getSectionList(String course) {
         try {
-            return courseSectionLists.get(course);
+            return courseSectionLists.get(course.toUpperCase());
         } catch(Exception e) {
             System.out.println("Bad Attempt for getSectionList with " + course + ".");
             return null;
@@ -455,7 +455,7 @@ public class TestExcel {
         return retNames.toArray((new String[0]));
     }
     public String getPath() {
-        boolean onProduction = true;
+        boolean onProduction = false;
         String path = "/data";
         if (!onProduction) {
 
