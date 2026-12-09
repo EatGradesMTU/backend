@@ -29,7 +29,6 @@ import java.util.List;
 // Marks this class as a REST controller
 @RestController
 @RequestMapping("/sheet")
-@CrossOrigin(origins = "http://127.0.0.1:5500") //Figure out how to do this where anyone can retrieve data
 public class BackendController {
 
     private final TestExcel gradesheet;
