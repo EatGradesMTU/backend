@@ -98,7 +98,7 @@ public class BackendController {
     @GetMapping("/{subject}/{number}")
     public ResponseEntity<Map<String, Integer>> getGrades(@PathVariable String subject, @PathVariable Integer number) {
         System.out.println("subject : " + subject + "-" + String.valueOf(number));
-        return ResponseEntity.ok(gradesheet.getGrades(subject, number));
+        return ResponseEntity.ok(gradesheet.getGrades(subject.toUpperCase(), number));
     }
 
     @GetMapping("/{courseName}/s={semester}")
