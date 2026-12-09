@@ -27,7 +27,7 @@ public class TestExcel {
     //TODO make it so we switch to this when we build for individual not server
     //private String path = System.getProperty("user.dir");
     // ^ Used in localhost testing | v Used in server implementation
-    private String path = "/data";
+    private String path = getPath();
 
     private JSONObject configFile;
 
@@ -454,4 +454,15 @@ public class TestExcel {
         System.out.println(retNames);
         return retNames.toArray((new String[0]));
     }
+    public String getPath() {
+        boolean onProduction = false;
+        String path = "/data";
+        if (!onProduction) {
+
+            path = System.getProperty("user.dir");
+            path.substring(0, path.length() - 7);
+        }
+        return path;
+    }
+    
 }

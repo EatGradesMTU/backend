@@ -1,8 +1,15 @@
 package com.eatgrades.backend.controller;
 
+import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 
 import org.apache.catalina.connector.Response;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -10,7 +17,9 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.eatgrades.backend.apachepoi.TestExcel;
@@ -149,6 +158,38 @@ public class BackendController {
 
         // Returns HTTP 201 Created with the resource location
         return ResponseEntity.ok(path);
+    }
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file) {
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body("Empty file");
+        }
+        try {
+
+            String filename = file.getOriginalFilename();
+
+            //Check for xslx or json
+            if(!(filename == null || filename.endsWith(".xlsx") || filename.endsWith(".json"))) {
+                System.out.println(filename);
+                return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body("Please upload valid xslx or json file");
+            }
+
+            // Ensure the upload directory exists
+            Files.createDirectories(Paths.get(gradesheet.getPath().concat("/test-data")));
+
+            //Save file to dir
+            Path targetPath = Paths.get(gradesheet.getPath().concat("/test-data")).resolve(file.getOriginalFilename());
+            Files.copy(file.getInputStream(), targetPath, StandardCopyOption.REPLACE_EXISTING);
+            System.out.println("UPLOADING NEW DATA TO " + targetPath);
+            String[] datasheets = gradesheet.getValidSheetList(gradesheet.getPath().concat("/test-data"));
+            for(String s : datasheets) {
+                gradesheet.datasheetParse(gradesheet.getPath().concat("/test-data"), s);
+            }
+            return ResponseEntity.ok("Uploaded: " + file.getOriginalFilename());
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body("Could not upload file: " + e.getMessage());
+        }
     }
 }
 
