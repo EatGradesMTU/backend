@@ -249,7 +249,7 @@ public class TestExcel {
             String courseName = translateStr("subjectColumn", row.get(subjectColumn)) + "-" + courseNumber;
             courseTitles.put(courseName, row.get(titleColumn));
 
-            String instructorName = row.get(instructorColumn).trim();
+            String instructorName = row.get(instructorColumn).trim().replace(".", "");
             if(!courseInstructorLists.containsKey(courseName)) courseInstructorLists.put(courseName, new ArrayList<>());
             List<String> instructorList = courseInstructorLists.get(courseName);
             if(!instructorList.contains(instructorName)) instructorList.add(instructorName);
@@ -654,7 +654,7 @@ public class TestExcel {
      */
     public Map<String, Integer> getSectionGrades(String course, String semester, String section) {
         try {
-            return gradesByInstructor.get(course).get(semester + ":" + section);
+            return gradesBySection.get(course).get(semester + ":" + section);
         } catch(Exception e) {
             System.out.println("Bad Attempt for getSectionGrades with (" + course + " , " + semester + ":" + section + ")");
             return null;
