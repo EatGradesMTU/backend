@@ -154,7 +154,7 @@ public class TestExcel {
                 System.out.println("Bad Parse -> \"" + row.get(courseColumn) + "\"");
             }
 
-            String courseName = translateStr("subjectColumn", row.get(subjectColumn)).toUpperCase() + "-" + courseNumber;
+            String courseName = translateStr("subjectColumn", row.get(subjectColumn)) + "-" + courseNumber;
             courseTitles.put(courseName, row.get(titleColumn));
 
             String instructorName = row.get(instructorColumn).trim();
